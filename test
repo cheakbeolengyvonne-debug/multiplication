@@ -1,0 +1,116 @@
+import streamlit as st
+import random
+
+# Page setup
+st.set_page_config(
+    page_title="2-Digit Multiplication Master",
+    page_icon="🧮",
+    layout="centered"
+)
+
+st.title("🧮 2-Digit × 2-Digit Multiplication")
+st.subheader("Master multiplication step-by-step! Perfect for P3 to P6 students.")
+
+# Create tabs for Learning and Practicing
+tab1, tab2 = st.tabs(["📖 Learn the Methods", "🧠 Practice Quiz"])
+
+# ==========================================
+# TAB 1: LEARN SECTION
+# ==========================================
+with tab1:
+    st.header("How to Multiply $25 \\times 13$")
+    st.write("There are two main ways to solve this. Let's look at both!")
+    
+    st.markdown("---")
+    
+    ### Method 1: The Area Model (Split & Multiply)
+    st.subheader("🧩 Method 1: The Area Model / Partial Products")
+    st.write("We break the numbers down into Tens and Ones:")
+    st.write("* $25 = 20 + 5$")
+    st.write("* $13 = 10 + 3$")
+    st.write("Now, we multiply each part inside a grid:")
+    
+    # Create an interactive-looking table grid for the area model
+    st.markdown(
+        """
+        | × | **20** | **5** |
+        |---|---|---|
+        | **10** | $20 \\times 10 = \\mathbf{200}$ | $5 \\times 10 = \\mathbf{50}$ |
+        | **3** | $20 \\times 3 = \\mathbf{60}$ | $5 \\times 3 = \\mathbf{15}$ |
+        """
+    )
+    
+    st.write("Finally, **add up all 4 inside parts**:")
+    st.info("$$200 + 50 + 60 + 15 = \\mathbf{325}$$")
+
+    st.markdown("---")
+
+    ### Method 2: The Vertical Algorithm
+    st.subheader("✍️ Method 2: The Standard Vertical Algorithm")
+    st.write("This is the quick method you write in your workbook. Remember the **placeholder zero**!")
+    
+    st.code(
+        """
+          25
+        × 13
+        ----
+          75   <-- Step 1: Multiply 25 by 3  (3 × 5 = 15, carry 1; 3 × 2 + 1 = 7)
+        +250   <-- Step 2: Multiply 25 by 10 (Put a '0' first! Then 1 × 5 = 5, 1 × 2 = 2)
+        ----
+         325   <-- Step 3: Add them together!
+        ----
+        """,
+        language="text"
+    )
+
+# ==========================================
+# TAB 2: PRACTICE QUIZ SECTION
+# ==========================================
+with tab2:
+    st.header("🎯 Test Your Skills!")
+    st.write("Solve the problem on a piece of paper, then check your answer below.")
+    
+    # Initialize session state variables to hold random numbers
+    if 'num1' not in st.session_state:
+        st.session_state.num1 = random.randint(11, 99)
+    if 'num2' not in st.session_state:
+        st.session_state.num2 = random.randint(11, 99)
+    if 'quiz_submitted' not in st.session_state:
+        st.session_state.quiz_submitted = False
+
+    num1 = st.session_state.num1
+    num2 = st.session_state.num2
+    correct_answer = num1 * num2
+
+    # Display the question
+    st.info(f"### What is: $$\\mathbf{{{num1} \\times {num2} = ?}}$$")
+    
+    # User Input
+    user_ans = st.number_input("Enter your answer here:", min_value=0, step=1, value=0, key="user_input_val")
+    
+    # Button to Submit
+    if st.button("Submit Answer"):
+        st.session_state.quiz_submitted = True
+        if user_ans == correct_answer:
+            st.balloons()
+            st.success(f"🎉 Fantastic job! That is correct: ${num1} \\times {num2} = {correct_answer}$.")
+        else:
+            st.error(f"❌ Not quite right. Let's see how to solve it!")
+            
+            # Provide breakdown feedback
+            st.markdown("### 💡 Step-by-Step Solution:")
+            st.write(f"**Step 1:** Multiply {num1} by the ones digit of {num2} ({num2 % 10}):")
+            st.write(f"$$ {num1} \\times {num2 % 10} = {num1 * (num2 % 10)} $$")
+            
+            st.write(f"**Step 2:** Multiply {num1} by the tens digit of {num2} ({num2 // 10}0):")
+            st.write(f"$$ {num1} \\times {(num2 // 10) * 10} = {num1 * ((num2 // 10) * 10)} $$")
+            
+            st.write("**Step 3:** Add them together:")
+            st.info(f"$$ {num1 * (num2 % 10)} + {num1 * ((num2 // 10) * 10)} = \\mathbf{{{correct_answer}}} $$")
+
+    # Button to generate a new question
+    if st.button("Next Question ➡️"):
+        st.session_state.num1 = random.randint(11, 99)
+        st.session_state.num2 = random.randint(11, 99)
+        st.session_state.quiz_submitted = False
+        st.rerun()
